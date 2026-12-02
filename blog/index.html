@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3ec">
+  <title>Blog | Kenny Kim, MD Candidate, PhD</title>
+  <meta name="description" content="Space Data Centers from First Principles: Fixing the Radiator Math Still Leaves a 1,000-Tonne Problem — by Byungchan Kenny Kim.">
+  <meta property="og:title" content="Space Data Centers from First Principles: Fixing the Radiator Math Still Leaves a 1,000-Tonne Problem">
+  <meta property="og:description" content="Updating the thermal math for modern liquid-cooled AI hardware rescues orbital radiators—only to expose a harder floor dictated by mass, launch pricing, and the 5-year lifecycle of AI silicon.">
+  <meta property="og:type" content="article">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2212%22%20fill%3D%22%23263e35%22%2F%3E%3Ctext%20x%3D%229%22%20y%3D%2242%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22700%22%20letter-spacing%3D%22-3%22%20fill%3D%22%23f5f3ec%22%3EKK%3C%2Ftext%3E%3Ccircle%20cx%3D%2252%22%20cy%3D%2243%22%20r%3D%223%22%20fill%3D%22%23d89b78%22%2F%3E%3C%2Fsvg%3E%0A" type="image/svg+xml">
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Libre+Caslon+Display&display=swap');
+
+:root {
+  --paper: #f5f3ec;
+  --ink: #263e35;
+  --muted: #687169;
+  --line: #d8dbd0;
+  --accent: #a95535;
+  --pale: #e9ece2;
+  --serif: 'Libre Caslon Display', Georgia, serif;
+  --sans: 'DM Sans', Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 100px; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.75 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-underline-offset: 4px; }
+a:hover { color: var(--accent); }
+a:focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; }
+::selection { background: #d9dfce; }
+
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 20px;
+  background: var(--ink);
+  color: #fff;
+  padding: 10px 20px;
+  z-index: 10;
+}
+.skip-link:focus { top: 10px; }
+
+.wrap {
+  max-width: 1240px;
+  width: calc(100% - 112px);
+  margin-inline: auto;
+}
+
+.site-header {
+  max-width: 1400px;
+  margin: auto;
+  padding: 22px 56px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+.wordmark {
+  font: 700 29px/1 var(--sans);
+  letter-spacing: -2px;
+  text-decoration: none;
+}
+.wordmark-dot { color: var(--accent); }
+nav { display: flex; gap: 32px; align-items: center; }
+nav a { font-size: 13px; text-decoration: none; font-weight: 500; }
+nav a.nav-active { color: var(--accent); }
+.nav-contact { margin-left: 18px; }
+.nav-contact span { margin-left: 20px; }
+
+.article-wrap {
+  max-width: 780px;
+  width: calc(100% - 112px);
+  margin: 0 auto;
+  padding: 68px 0 96px;
+}
+
+.eyebrow {
+  font-size: 10px;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin: 0 0 20px;
+}
+.tiny-cross {
+  color: var(--accent);
+  font-size: 19px;
+  vertical-align: -1px;
+  margin-right: 7px;
+}
+
+article h1 {
+  font-family: var(--serif);
+  font-size: clamp(34px, 4.2vw, 50px);
+  line-height: 1.15;
+  letter-spacing: -0.8px;
+  font-weight: 400;
+  margin: 0 0 22px;
+}
+
+.article-meta {
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.4px;
+  padding-bottom: 28px;
+  margin-bottom: 34px;
+  border-bottom: 1px solid var(--line);
+}
+
+article p {
+  margin: 0 0 20px;
+  font-size: 15.5px;
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+
+article a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: rgba(169, 85, 53, 0.45);
+}
+article a:hover {
+  text-decoration-color: var(--accent);
+}
+
+article h2 {
+  font-family: var(--serif);
+  font-size: clamp(26px, 2.8vw, 34px);
+  line-height: 1.2;
+  letter-spacing: -0.4px;
+  font-weight: 400;
+  margin: 52px 0 18px;
+  padding-top: 26px;
+  border-top: 1px solid var(--line);
+}
+
+article h3 {
+  font-size: 17px;
+  font-weight: 600;
+  margin: 30px 0 12px;
+  color: var(--ink);
+}
+
+article ul, article ol {
+  padding-left: 22px;
+  margin: 0 0 22px;
+}
+article li {
+  font-size: 15px;
+  margin-bottom: 10px;
+  padding-left: 4px;
+}
+
+.equation {
+  text-align: center;
+  font-family: "Times New Roman", Georgia, serif;
+  font-size: 1.2rem;
+  margin: 24px 0;
+  padding: 16px 20px;
+  background: var(--pale);
+  border-left: 2px solid var(--accent);
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 28px 0 12px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+th, td {
+  text-align: left;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+tbody tr:last-child td { border-bottom: none; }
+th {
+  background: var(--pale);
+  font-weight: 600;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+.total-row td {
+  font-weight: 600;
+  background: var(--pale);
+}
+
+.footnote {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.65;
+  margin: 10px 0 18px;
+}
+
+.back-row {
+  margin-top: 56px;
+  padding-top: 26px;
+  border-top: 1px solid var(--line);
+}
+.text-link {
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+  padding: 0 0 4px;
+}
+.text-link:hover { color: var(--accent); border-color: var(--accent); }
+
+.site-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding-block: 25px;
+  border-top: 1px solid var(--line);
+  font-size: 9px;
+  color: var(--muted);
+}
+.site-footer a { text-decoration: none; white-space: nowrap; }
+
+@media (max-width: 1100px) {
+  .wrap, .article-wrap { width: calc(100% - 72px); }
+  .site-header { padding-inline: 36px; }
+  .site-footer > span:nth-child(2) { display: none; }
+}
+@media (max-width: 760px) {
+  .wrap, .article-wrap { width: calc(100% - 40px); }
+  .site-header { padding: 20px; gap: 16px; }
+  .wordmark { font-size: 25px; }
+  nav { gap: 14px; flex-wrap: wrap; justify-content: flex-end; }
+  nav a { font-size: 11px; }
+  .nav-contact { margin-left: 0; }
+  .nav-contact span { display: none; }
+  .article-wrap { padding: 44px 0 64px; }
+  article p, article li { font-size: 15px; }
+  th, td { padding: 9px 10px; font-size: 12.5px; }
+  .site-footer { font-size: 8px; }
+}
+@media (max-width: 380px) {
+  nav { gap: 10px; }
+  nav a { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+@media print {
+  body { background: #fff; color: #172d24; font-size: 10pt; }
+  .site-header, .skip-link, .back-row, .site-footer { display: none; }
+  .article-wrap { width: 100%; max-width: none; padding: 0; }
+}
+  </style>
+  <script defer>
+const year = document.getElementById('year');
+if (year) year.textContent = String(new Date().getFullYear());
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" id="top">
+    <a class="wordmark" href="/" aria-label="Kenny Kim home">KK<span class="wordmark-dot">.</span></a>
+    <nav aria-label="Main navigation">
+      <a href="/#about">About</a><a href="/#research">Research</a><a href="/#publications">Publications</a><a href="/blog/" class="nav-active" aria-current="page">Blog</a><a href="/#contact" class="nav-contact">Get in touch <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main id="main" class="article-wrap">
+    <article>
+      <p class="eyebrow"><span class="tiny-cross" aria-hidden="true">+</span> Blog · First-principles analysis</p>
+      <h1>Space Data Centers from First Principles: Fixing the Radiator Math Still Leaves a 1,000-Tonne Problem</h1>
+      <p class="article-meta">Byungchan Kenny Kim · Orbital infrastructure &amp; compute economics</p>
+
+      <p>The pitch for orbital data centers is deceptively simple: unlimited 24/7 solar power, no land or water constraints, and the freezing vacuum of space. The standard first-principles rebuttal is equally blunt: space is a thermos, not a freezer. Without air for convection, you have to radiate every watt of waste heat away—and scaling from International Space Station (ISS) radiators implies 9 to 16 Starship launches just for cooling hardware, blowing past Starcloud’s $8.2M single-launch claim by orders of magnitude.</p>
+
+      <p>That critique gets the physics right, but its engineering assumptions are too conservative. When you update the thermal math for modern liquid-cooled AI hardware, the radiator bottleneck largely disappears—only to expose a much harder floor dictated by mass, launch pricing, and the 5-year lifecycle of AI silicon.</p>
+
+      <h2>1. T<sup>4</sup> Saves the Radiators</h2>
+      <p>In a vacuum, heat rejection is governed by the Stefan–Boltzmann law:</p>
+      <div class="equation">
+        P<sub>net</sub> = 2&epsilon;&sigma;T<sup>4</sup> &minus; P<sub>Sun</sub> &minus; P<sub>Earth</sub>
+      </div>
+
+      <p>The baseline ISS-derived critique assumes Starcloud’s stated 20 &deg;C (293 K) radiator temperature, direct sunlight hitting one full face (122.9 W/m<sup>2</sup>), and 1990s human-rated ammonia panels (15.03 kg/m<sup>2</sup>). That yields a net flux of 633 W/m<sup>2</sup> and requires 950 tonnes of radiators for a 40 MW cluster.</p>
+
+      <p>Three realistic engineering shifts from baseline ISS numbers:</p>
+      <ul>
+        <li>Modern racks like the NVIDIA GB200 NVL72 use direct-to-chip liquid cooling that easily supports 50 &deg;C (323 K) coolant outlet temperatures. Because radiation scales with T<sup>4</sup>, a 30 &deg;C bump raises gross emission by 48% (from 838 to 1,237 W/m<sup>2</sup>).</li>
+        <li>Using rotary joints to keep radiator planes edge-on to the solar vector drops P<sub>Sun</sub> &approx; 0, leaving only Earth IR/albedo back-loading (14.5 W/m<sup>2</sup>). Net flux nearly doubles to 1,223 W/m<sup>2</sup>.</li>
+        <li>Commercial carbon-composite heat-pipe radiators can target ~6 kg/m<sup>2</sup> rather than 15 kg/m<sup>2</sup>—consistent with the 5.24–10.95 kg/m<sup>2</sup> state-of-the-art range reported in <a href="https://arc.aiaa.org/doi/full/10.2514/6.2024-4937" target="_blank" rel="noopener noreferrer">AIAA (2024)</a> and <a href="https://ntrs.nasa.gov/api/citations/20080045532/downloads/20080045532.pdf" target="_blank" rel="noopener noreferrer">NASA carbon-carbon heat-pipe radiator studies</a> targeting ~5 kg/m<sup>2</sup> at the system level.</li>
+      </ul>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>40 MW Radiator Sizing</th>
+              <th>ISS Baseline (20 &deg;C)</th>
+              <th>Optimized BOL (50 &deg;C)</th>
+              <th>Optimized + 40% EOL Margin*</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Net Flux</td>
+              <td>633 W/m<sup>2</sup></td>
+              <td>1,223 W/m<sup>2</sup></td>
+              <td>873 W/m<sup>2</sup> (effective)</td>
+            </tr>
+            <tr>
+              <td>Required Area</td>
+              <td>63,183 m<sup>2</sup></td>
+              <td>32,714 m<sup>2</sup></td>
+              <td>45,800 m<sup>2</sup></td>
+            </tr>
+            <tr>
+              <td>Total Mass</td>
+              <td>950 tonnes</td>
+              <td>196 tonnes</td>
+              <td>275 tonnes</td>
+            </tr>
+            <tr>
+              <td>Starship Launches (100 t)</td>
+              <td>10–16</td>
+              <td>2</td>
+              <td>3</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="footnote"><em>*Accounts for 5-year optical coating and surface degradation in LEO.</em></p>
+      <p>Heat rejection isn't a showstopper but adds 200–275 tonnes of launch mass.</p>
+
+      <h2>2. The Real Floor Is 1,000 Tonnes</h2>
+      <p>Fixing the radiators doesn't make a 40 MW orbital facility light. You still have to lift the servers and the power plant:</p>
+      <ul>
+        <li><strong>Compute:</strong> 300 liquid-cooled NVL72-class racks = 408 tonnes (5 launches)</li>
+        <li><strong>Solar:</strong> iROSA-class arrays (~100 W/kg) for 40 MW = 397 tonnes (4 launches)</li>
+        <li><strong>Radiators:</strong> Optimized 50 &deg;C composites = 196–275 tonnes (2–3 launches)</li>
+      </ul>
+      <p>Before adding structural trusses, control moment gyroscopes, orbital assembly propellant, or micrometeoroid shielding, the dry mass sits at 1,001 to 1,080 tonnes—11 to 12 Starship launches.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Launch Pricing Scenario</th>
+              <th>Price / kg</th>
+              <th>11–12 Launch Cost</th>
+              <th>Total w/ $100M Realistic Bus*</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Starcloud Aspirational</td>
+              <td>$50/kg</td>
+              <td>$55M – $60M</td>
+              <td>$155M – $160M</td>
+            </tr>
+            <tr>
+              <td>Mature Starship Target</td>
+              <td>$150/kg</td>
+              <td>$165M – $180M</td>
+              <td>$265M – $280M</td>
+            </tr>
+            <tr>
+              <td>Near-Term Commercial</td>
+              <td>$500/kg</td>
+              <td>$550M – $600M</td>
+              <td>$650M – $700M</td>
+            </tr>
+            <tr>
+              <td>Expendable Benchmark</td>
+              <td>$1,000/kg</td>
+              <td>$1.10B – $1.20B</td>
+              <td>$1.20B – $1.30B</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="footnote"><em>*Replaces Starcloud's $3.2M bus estimate with a realistic floor for space-grade power distribution, optical links, and radiation shielding.</em></p>
+      <p class="footnote"><strong>Note on Mature Starship Target ($150/kg):</strong> Midpoint of SpaceX's long-term $100–$200/kg design target ($10M internal marginal cost to $20M commercial customer price for a 100-tonne payload), per the <a href="https://sseh.uchicago.edu/doc/Starship_Report.pdf" target="_blank" rel="noopener noreferrer">University of Chicago / Payload Research Starship Report</a> and <a href="https://www.orbitalintel.org/launch/starship-launch-cost/" target="_blank" rel="noopener noreferrer">OrbitalIntel's 2026 Launch Cost Tracker</a>.</p>
+
+      <h2>3. The 5-Year Silicon Trap</h2>
+      <p>The GPUs themselves cost roughly the same (~$1.1B for 40 MW) on Earth or in orbit. Economic feasibility comes down to infrastructure + energy.</p>
+      <p>On Earth, a 40 MW AI-ready data center shell costs ~$480M ($12M/MW), and power at $0.081/kWh (PUE 1.20) runs ~$28M/year. Crucially, the building lasts 30 years while the GPUs last 3 to 5 years. Over a single 5-year GPU lifecycle, a terrestrial data center (TDC) costs roughly $220M in amortized facility depreciation ($80M) plus electricity ($140M)—roughly in line with Starcloud’s $167M baseline.</p>
+      <p>In orbit, you cannot walk down an aisle and swap out obsolete racks. Every 5 years, you either write off the entire 1,000-tonne spacecraft or launch another 408 tonnes of replacement servers plus robotic servicing hardware. That forces an orbital data center to beat $167M–$220M every 5 years, not every 10 or 30.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>5-Year Cost Component (40 MW, Excl. GPUs)</th>
+              <th>Terrestrial (2026 Hyperscale)</th>
+              <th>Orbital @ $150/kg (Mature Starship)</th>
+              <th>Orbital @ $500/kg (Near-Term)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Facility / Spacecraft Bus (5-Yr Amortized)</td>
+              <td>$80M ($480M shell / 30-yr life)</td>
+              <td>$100M (power bus, OISLs, shielding)</td>
+              <td>$100M (power bus, OISLs, shielding)</td>
+            </tr>
+            <tr>
+              <td>Launch Cost (11–12 Flights, 1,001–1,080 t)</td>
+              <td>$0</td>
+              <td>$165M – $180M</td>
+              <td>$550M – $600M</td>
+            </tr>
+            <tr>
+              <td>5-Year Electricity OpEx</td>
+              <td>$140M ($0.081/kWh, PUE 1.20)</td>
+              <td>$0 (solar)</td>
+              <td>$0 (solar)</td>
+            </tr>
+            <tr class="total-row">
+              <td>Total 5-Year Infrastructure + Energy</td>
+              <td>$220M</td>
+              <td>$265M – $280M</td>
+              <td>$650M – $700M</td>
+            </tr>
+            <tr>
+              <td>Year 5 GPU Refresh Overhead</td>
+              <td>Minimal (in-place rack swap)</td>
+              <td>+$75M (5 server launches) to full write-off</td>
+              <td>+$250M (5 server launches) to full write-off</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>4. Two Ways Space Beats Terrestrial</h2>
+      <p>From first principles, there are only two ways an orbital data center makes economic sense:</p>
+
+      <h3>Path 1: Direct Cost Parity</h3>
+      <p>To beat a $220M 5-year terrestrial baseline purely on cost, orbital operators must hit three simultaneous targets:</p>
+      <ol>
+        <li><strong>Strip terrestrial mass:</strong> Terrestrial racks carry steel cabinets and redundant AC/DC power supplies built for gravity. Purpose-built space-frame compute blades running off a shared solar DC bus must cut compute mass by ~45% (408 t &rarr; ~225 t).</li>
+        <li><strong>Higher specific power solar:</strong> Pushing arrays from ~100 W/kg to 150–200 W/kg trims solar mass from 397 t down to ~200–250 t.</li>
+        <li><strong>Sub-$150/kg launch pricing:</strong> Cutting total dry mass to ~650–700 tonnes (7 launches) at $150/kg brings launch costs down to ~$105M, leaving ~$115M for the spacecraft bus and radiation-tolerant COTS packaging to break even with terrestrial infrastructure.</li>
+      </ol>
+
+      <h3>Path 2: Time-to-Power Arbitrage (The Near-Term Wedge)</h3>
+      <p>Space doesn't actually need to be cheaper than Earth if it is faster.</p>
+      <p>In major U.S. hubs, utility interconnection queues stretch 3 to 7 years. Meanwhile, a 40 MW AI cluster generates $1.0B to $1.7B per year in compute revenue ($25M–$44M/MW/yr). A 3-year grid delay isn't a minor inconvenience—it's $3B+ in foregone revenue.</p>
+      <p>Because LEO adds only 5–7 ms of round-trip propagation latency, roughly 75% of AI workloads (frontier model training and batch inference) can run in orbit without penalty. Even at $500/kg commercial Starship pricing—where a 40 MW orbital cluster costs ~$650M to deploy, nearly 3x the 5-year terrestrial equivalent—paying a $430M CapEx premium is completely rational if it unlocks compute 2 to 3 years ahead of a grid-locked terrestrial buildout.</p>
+      <p>Optimizing the thermal physics rescues orbital data centers from impossibility, cutting radiator launches by more than 75%. What remains is a clean economic divide: until Starship drops below $150/kg and servers are redesigned from scratch for zero gravity, space will lose to Earth on raw unit cost. Until then, orbital compute isn't a cheaper data center—it's an expensive, high-speed bypass around a paralyzed electrical grid.</p>
+
+      <h2>References</h2>
+      <ul>
+        <li><strong>Starcloud, Inc.</strong> <a href="https://starcloudinc.github.io/wp.pdf" target="_blank" rel="noopener noreferrer"><em>Why We Should Train AI in Space (White Paper)</em></a> — Baseline 40 MW orbital data center architecture, 20 &deg;C radiator assumption, and $8.2M single-launch / $167M terrestrial comparison claims.</li>
+        <li><strong>Nanjangud, Angadh (2025).</strong> <a href="https://angadh.com/space-data-centers-1" target="_blank" rel="noopener noreferrer"><em>No way Starcloud's putting a data centre in space in a Starship or $8.2 million</em></a> — First-principles ISS-benchmarked critique of Starcloud's thermal, solar (iROSA), and server rack launch mass requirements.</li>
+        <li><strong>NASA.</strong> <a href="https://www.nasa.gov/wp-content/uploads/2021/02/473486main_iss_atcs_overview.pdf" target="_blank" rel="noopener noreferrer"><em>International Space Station Active Thermal Control System (ATCS) Overview</em></a> — Heritage ISS pumped-ammonia radiator architecture, mass density benchmarks, and Thermal Radiator Rotary Joint (TRRJ) sun-tracking design.</li>
+        <li><strong>Supermicro / NVIDIA.</strong> <a href="https://www.supermicro.com/manuals/brochure/Brochure-AI-SuperCluster-NVIDIA-GB200-NVL72.pdf" target="_blank" rel="noopener noreferrer"><em>AI SuperCluster with NVIDIA GB200 NVL72 Brochure</em></a> — Rack-scale power density (~120 kW/rack), mass (~1,360 kg), and direct-to-chip warm-water liquid-cooling specifications.</li>
+        <li><strong>AIAA (2024).</strong> <a href="https://arc.aiaa.org/doi/full/10.2514/6.2024-4937" target="_blank" rel="noopener noreferrer"><em>Space Heat-Pipe Radiator Areal Density Benchmarks</em></a> — State-of-the-art 5.24–10.95 kg/m<sup>2</sup> areal mass density range for space heat-pipe radiators.</li>
+        <li><strong>NASA Technical Reports Server (2008).</strong> <a href="https://ntrs.nasa.gov/api/citations/20080045532/downloads/20080045532.pdf" target="_blank" rel="noopener noreferrer"><em>Carbon-Carbon Heat-Pipe Radiator Studies</em></a> — Lightweight carbon-composite heat-pipe radiator designs targeting ~5 kg/m<sup>2</sup> at the system level.</li>
+        <li><strong>University of Chicago / Payload Research.</strong> <a href="https://sseh.uchicago.edu/doc/Starship_Report.pdf" target="_blank" rel="noopener noreferrer"><em>Starship Report</em></a> — Analysis of SpaceX's long-term Starship marginal and commercial launch cost targets ($100–$200/kg).</li>
+        <li><strong>OrbitalIntel (2026).</strong> <a href="https://www.orbitalintel.org/launch/starship-launch-cost/" target="_blank" rel="noopener noreferrer"><em>Starship Launch Cost Tracker</em></a> — 2026 commercial Starship pricing scenarios and reusability benchmarks.</li>
+      </ul>
+
+      <div class="back-row">
+        <a class="text-link" href="/">&larr; Back to home</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="wrap site-footer"><span>&copy; <span id="year">2026</span> Byungchan Kenny Kim</span><a href="/BauerLab/BauerLabIndex.html">BauerLab Documentation</a><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>
