@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f3ec">
   <title>Space Data Centers from First Principles | Blog | Kenny Kim</title>
-  <meta name="description" content="Space Data Centers from First Principles: Fixing the Radiator Math Still Leaves a 1,000-Tonne Problem — by Byungchan Kenny Kim.">
-  <meta property="og:title" content="Space Data Centers from First Principles: Fixing the Radiator Math Still Leaves a 1,000-Tonne Problem">
-  <meta property="og:description" content="Updating the thermal math for modern liquid-cooled AI hardware rescues orbital radiators—only to expose a harder floor dictated by mass, launch pricing, and the 5-year lifecycle of AI silicon.">
+  <meta name="description" content="Space Data Centers from First Principles: Fixing the Radiator Math Still Leaves a 1,600-Tonne Problem — by Byungchan Kenny Kim.">
+  <meta property="og:title" content="Space Data Centers from First Principles: Fixing the Radiator Math Still Leaves a 1,600-Tonne Problem">
+  <meta property="og:description" content="Updating the thermal math for modern warm-water liquid-cooled AI hardware cuts the ISS radiator penalty in half—only to expose harder floors in launch mass, spacecraft CapEx, and the 5-year silicon lifecycle.">
   <meta property="og:type" content="article">
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2212%22%20fill%3D%22%23263e35%22%2F%3E%3Ctext%20x%3D%229%22%20y%3D%2242%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22700%22%20letter-spacing%3D%22-3%22%20fill%3D%22%23f5f3ec%22%3EKK%3C%2Ftext%3E%3Ccircle%20cx%3D%2252%22%20cy%3D%2243%22%20r%3D%223%22%20fill%3D%22%23d89b78%22%2F%3E%3C%2Fsvg%3E%0A" type="image/svg+xml">
   <link rel="stylesheet" href="/blog/blog.css">
@@ -28,27 +28,27 @@ if (year) year.textContent = String(new Date().getFullYear());
   <main id="main" class="article-wrap">
     <article>
       <p class="eyebrow"><span class="tiny-cross" aria-hidden="true">+</span> Blog · First-principles analysis</p>
-      <h1>Space Data Centers from First Principles: Fixing the Radiator Math Still Leaves a 1,000-Tonne Problem</h1>
+      <h1>Space Data Centers from First Principles: Fixing the Radiator Math Still Leaves a 1,600-Tonne Problem</h1>
       <p class="article-meta">Byungchan Kenny Kim · Dec 2026 · Orbital infrastructure &amp; compute economics</p>
 
       <p>The pitch for orbital data centers is deceptively simple: unlimited 24/7 solar power, no land or water constraints, and the freezing vacuum of space. The standard first-principles rebuttal is equally blunt: space is a thermos, not a freezer. Without air for convection, you have to radiate every watt of waste heat away—and scaling from International Space Station (ISS) radiators implies 9 to 16 Starship launches just for cooling hardware, blowing past Starcloud’s $8.2M single-launch claim by orders of magnitude.</p>
 
-      <p>That critique gets the physics right, but its engineering assumptions are too conservative. When you update the thermal math for modern liquid-cooled AI hardware, the radiator bottleneck largely disappears—only to expose a much harder floor dictated by mass, launch pricing, and the 5-year lifecycle of AI silicon.</p>
+      <p>That critique gets the physics right, even if its engineering assumptions are too conservative. Updating the thermal math for modern warm-water liquid-cooled AI hardware cuts the ISS radiator penalty roughly in half—avoiding an immediate thermal dead end, only to expose three much harder floors: a <strong>1,600+ tonne mass budget</strong>, <strong>hundreds of millions of dollars in spacecraft hardware CapEx</strong>, and the <strong>5-year lifecycle of AI silicon</strong>.</p>
 
-      <h2>1. T<sup>4</sup> Saves the Radiators</h2>
-      <p>In a vacuum, heat rejection is governed by the Stefan–Boltzmann law:</p>
+      <h2>1. T<sup>4</sup> Cuts the Radiators in Half—Not to Zero</h2>
+      <p>In a vacuum, two-sided radiative heat rejection is governed by the Stefan–Boltzmann law:</p>
       <div class="equation">
-        P<sub>net</sub> = 2&epsilon;&sigma;T<sup>4</sup> &minus; P<sub>Sun</sub> &minus; P<sub>Earth</sub>
+        P<sub>net</sub> = 2&epsilon;&eta;<sub>f</sub>&sigma;T<sup>4</sup> &minus; P<sub>Sun</sub> &minus; P<sub>Earth</sub>
       </div>
 
-      <p>The baseline ISS-derived critique assumes Starcloud’s stated 20 &deg;C (293 K) radiator temperature, direct sunlight hitting one full face (122.9 W/m<sup>2</sup>), and 1990s human-rated ammonia panels (15.03 kg/m<sup>2</sup>). That yields a net flux of 633 W/m<sup>2</sup> and requires 950 tonnes of radiators for a 40 MW cluster.</p>
+      <p>The baseline ISS-derived critique assumes Starcloud’s stated 20 &deg;C (293 K) radiator temperature, coating emissivity &epsilon; = 0.92, direct sunlight hitting one full face (122.9 W/m<sup>2</sup>), minimal back-loading (14.5 W/m<sup>2</sup>), and 1990s human-rated pumped-ammonia assemblies (15.03 kg/m<sup>2</sup> system-level). That yields a net flux of <strong>633 W/m<sup>2</sup></strong> and requires <strong>950 tonnes</strong> of radiators for a 40 MW cluster.</p>
 
-      <p>Three realistic engineering shifts from baseline ISS numbers:</p>
-      <ul>
-        <li>Modern racks like the NVIDIA GB200 NVL72 use direct-to-chip liquid cooling that easily supports 50 &deg;C (323 K) coolant outlet temperatures. Because radiation scales with T<sup>4</sup>, a 30 &deg;C bump raises gross emission by 48% (from 838 to 1,237 W/m<sup>2</sup>).</li>
-        <li>Using rotary joints to keep radiator planes edge-on to the solar vector drops P<sub>Sun</sub> &approx; 0, leaving only Earth IR/albedo back-loading (14.5 W/m<sup>2</sup>). Net flux nearly doubles to 1,223 W/m<sup>2</sup>.</li>
-        <li>Commercial carbon-composite heat-pipe radiators can target ~6 kg/m<sup>2</sup> rather than 15 kg/m<sup>2</sup>—consistent with the 5.24–10.95 kg/m<sup>2</sup> state-of-the-art range reported in <a href="https://arc.aiaa.org/doi/full/10.2514/6.2024-4937" target="_blank" rel="noopener noreferrer">AIAA (2024)</a> and <a href="https://ntrs.nasa.gov/api/citations/20080045532/downloads/20080045532.pdf" target="_blank" rel="noopener noreferrer">NASA carbon-carbon heat-pipe radiator studies</a> targeting ~5 kg/m<sup>2</sup> at the system level.</li>
-      </ul>
+      <p>Three realistic engineering shifts improve on the ISS baseline—provided we keep the thermal physics honest:</p>
+      <ol>
+        <li><strong>Warm-water liquid cooling (~42 &deg;C effective radiating surface):</strong> Modern racks like the NVIDIA GB200 NVL72 use direct-to-chip warm-water cooling with ~40–45 &deg;C inlet and ~50–55 &deg;C outlet temperatures. You cannot plug the peak 50–55 &deg;C outlet temperature straight into T<sup>4</sup> as if the panel were an isothermal blackbody: coolant must cross an isolation heat exchanger (so a micrometeoroid puncture in an exposed panel doesn’t drain the server loop) and cool back below 45 &deg;C along the radiator flow path. Taking a realistic <strong>42 &deg;C (315 K)</strong> mean radiator temperature with standard low-absorptivity/high-emissivity coatings (&epsilon; = 0.90) and fin efficiency (&eta;<sub>f</sub> = 0.85) yields <strong>856 W/m<sup>2</sup></strong> of gross emission.</li>
+        <li><strong>Edge-on sun tracking—minus unavoidable LEO Earth IR:</strong> Using rotary joints to hold radiator planes edge-on to the solar vector in a dawn-dusk sun-synchronous orbit drops P<sub>Sun</sub> &approx; 0. However, at ~550 km altitude, even a panel kept edge-on to both the Sun and Earth still has a combined two-sided Earth view factor of ~0.52. By Kirchhoff’s law, infrared absorptivity equals infrared emissivity (&alpha;<sub>IR</sub> = &epsilon; = 0.90, <em>not</em> solar absorptivity &alpha;<sub>s</sub> &approx; 0.09). Earth’s thermal IR (~110 W/m<sup>2</sup>) plus albedo (~15 W/m<sup>2</sup>) therefore imposes <strong>~125 W/m<sup>2</sup></strong> of unavoidable back-loading, bringing beginning-of-life (BOL) net flux to <strong>731 W/m<sup>2</sup></strong>.</li>
+        <li><strong>Modern composite pumped-loop / condensing radiators (~8 kg/m<sup>2</sup> system-level):</strong> Bare ISS radiator panels weigh ~7.6–9 kg/m<sup>2</sup>, rising to 15.03 kg/m<sup>2</sup> once human-rated manifolds, deployment scissors, and structural ORUs are included. Next-generation composite pumped-loop and two-phase condensing radiators (such as those targeted in NASA’s <a href="https://www.nasa.gov/sites/default/files/atoms/files/2015_nasa_technology_roadmaps_ta._14_thermal_management_final.pdf" target="_blank" rel="noopener noreferrer">TA 14 Thermal Management roadmap</a>) aim for <strong>&lt;8 kg/m<sup>2</sup></strong> at the deployable system level—roughly half the ISS figure. <em>(Note: sub-5 kg/m<sup>2</sup> carbon-carbon heat-pipe numbers often cited from space nuclear studies apply to 500–1,000 K alkali-metal fission radiators, not 315 K water/ammonia server loops.)</em></li>
+      </ol>
 
       <div class="table-wrap">
         <table>
@@ -56,49 +56,64 @@ if (year) year.textContent = String(new Date().getFullYear());
             <tr>
               <th>40 MW Radiator Sizing</th>
               <th>ISS Baseline (20 &deg;C)</th>
-              <th>Optimized BOL (50 &deg;C)</th>
-              <th>Optimized + 40% EOL Margin*</th>
+              <th>Modern Liquid-Cooled BOL (42 &deg;C mean)</th>
+              <th>Modern + 30% EOL Margin*</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td>Net Flux</td>
               <td>633 W/m<sup>2</sup></td>
-              <td>1,223 W/m<sup>2</sup></td>
-              <td>873 W/m<sup>2</sup> (effective)</td>
+              <td>731 W/m<sup>2</sup></td>
+              <td>562 W/m<sup>2</sup> (effective)</td>
             </tr>
             <tr>
               <td>Required Area</td>
               <td>63,183 m<sup>2</sup></td>
-              <td>32,714 m<sup>2</sup></td>
-              <td>45,800 m<sup>2</sup></td>
+              <td>54,700 m<sup>2</sup></td>
+              <td>71,200 m<sup>2</sup></td>
+            </tr>
+            <tr>
+              <td>System Areal Density</td>
+              <td>15.03 kg/m<sup>2</sup></td>
+              <td>8.0 kg/m<sup>2</sup></td>
+              <td>8.0 kg/m<sup>2</sup></td>
             </tr>
             <tr>
               <td>Total Mass</td>
               <td>950 tonnes</td>
-              <td>196 tonnes</td>
-              <td>275 tonnes</td>
+              <td>438 tonnes</td>
+              <td>569 tonnes</td>
             </tr>
             <tr>
               <td>Starship Launches (100 t)</td>
               <td>10–16</td>
-              <td>2</td>
-              <td>3</td>
+              <td>5</td>
+              <td>6</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <p class="footnote"><em>*Accounts for 5-year optical coating and surface degradation in LEO.</em></p>
-      <p>Heat rejection isn't a showstopper but adds 200–275 tonnes of launch mass.</p>
+      <p class="footnote"><em>*Accounts for 5-year optical coating degradation and redundant fluid channels for micrometeoroid survivability in LEO.</em></p>
+      <p>Warm-water cooling and lightweight composites cut radiator mass roughly in half—rescuing the concept from an outright thermal impossibility, but still leaving <strong>440 to 570 tonnes</strong> of cooling hardware to loft.</p>
 
-      <h2>2. The Real Floor Is 1,000 Tonnes</h2>
-      <p>Fixing the radiators doesn't make a 40 MW orbital facility light. You still have to lift the servers and the power plant:</p>
+      <h2>2. The Real Floor Is 1,600+ Tonnes—and $750M in Hardware</h2>
+      <p>Cutting radiator mass in half doesn’t make a 40 MW orbital facility light. Sizing every subsystem consistently for a <strong>40 MW continuous IT load</strong> at Year 5 produces a far heavier manifest:</p>
       <ul>
-        <li><strong>Compute:</strong> 300 liquid-cooled NVL72-class racks = 408 tonnes (5 launches)</li>
-        <li><strong>Solar:</strong> iROSA-class arrays (~100 W/kg) for 40 MW = 397 tonnes (4 launches)</li>
-        <li><strong>Radiators:</strong> Optimized 50 &deg;C composites = 196–275 tonnes (2–3 launches)</li>
+        <li><strong>Compute (40 MW IT):</strong> 333 GB200 NVL72-class racks (~120 kW and ~1,360 kg per rack) = <strong>453 tonnes</strong> (5 launches)</li>
+        <li><strong>Solar Power (~46.8 MW BOL):</strong> Delivering 40 MW to the racks at Year 5 after ~5% DC-DC power conversion (PMAD) losses and ~10% LEO radiation degradation requires ~46.8 MW BOL. At iROSA-class specific power (~100 W/kg BOL) = <strong>468 tonnes</strong> (5 launches). <em>(Note: even a dawn-dusk sun-synchronous orbit experiences seasonal solstice eclipses unless flown above ~1,000 km where Van Allen radiation spikes—meaning either added battery mass or steeper silicon attrition.)</em></li>
+        <li><strong>Radiators:</strong> Modern 42 &deg;C composite loops = <strong>438–569 tonnes</strong> (5–6 launches)</li>
+        <li><strong>Bus, Structure, PMAD, Shielding &amp; Propellant (+20% system margin):</strong> Adding structural trusses, control moment gyroscopes (CMGs), 40 MW power conversion, optical inter-satellite links (OISLs), micrometeoroid/radiation shielding, and station-keeping adds at least <strong>272–298 tonnes</strong> (3 launches).</li>
       </ul>
-      <p>Before adding structural trusses, control moment gyroscopes, orbital assembly propellant, or micrometeoroid shielding, the dry mass sits at 1,001 to 1,080 tonnes—11 to 12 Starship launches.</p>
+      <p>That brings total deployed mass to <strong>1,631 to 1,788 tonnes</strong>—<strong>17 to 18 Starship launches</strong> (at 100 tonnes reusable payload to high-inclination LEO), roughly <strong>four times the mass of the ISS</strong>.</p>
+
+      <p>Just as important, launch is only part of the non-GPU bill. Replacing Starcloud’s unrealistic $3.2M bus estimate still misses the elephant in the room if it ignores the manufacturing cost of <strong>47 MW of space solar arrays</strong> and <strong>71,000 m<sup>2</sup> of composite radiators</strong>:</p>
+      <ul>
+        <li><strong>Solar arrays (47 MW BOL):</strong> Traditional aerospace roll-out arrays like NASA’s iROSA cost $250–$700/W (which would exceed $11B). Even assuming Starlink-style mass-produced commercial silicon blankets pushed 30% below Starlink’s estimated ~$15/W down to <strong>$10/W</strong>, 47 MW still costs <strong>~$470M</strong>.</li>
+        <li><strong>Radiators (~55,000–71,000 m<sup>2</sup>):</strong> At an aggressive mass-manufactured <strong>~$1,500/m<sup>2</sup></strong>, composite panels, manifolds, pumps, and rotary joints add <strong>~$100M</strong>.</li>
+        <li><strong>Bus, 40 MW PMAD, OISLs, trusses, shielding &amp; integration:</strong> <strong>~$180M</strong>.</li>
+      </ul>
+      <p>That sets an aggressive commercial hardware floor of <strong>~$750M</strong> before a single rocket leaves the pad—and before buying GPUs.</p>
 
       <div class="table-wrap">
         <table>
@@ -106,117 +121,132 @@ if (year) year.textContent = String(new Date().getFullYear());
             <tr>
               <th>Launch Pricing Scenario</th>
               <th>Price / kg</th>
-              <th>11–12 Launch Cost</th>
-              <th>Total w/ $100M Realistic Bus*</th>
+              <th>17–18 Launch Cost</th>
+              <th>Total w/ $750M Commercial HW*</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td>Starcloud Aspirational</td>
               <td>$50/kg</td>
-              <td>$55M – $60M</td>
-              <td>$155M – $160M</td>
+              <td>$85M – $90M</td>
+              <td>$835M – $840M</td>
             </tr>
             <tr>
               <td>Mature Starship Target</td>
               <td>$150/kg</td>
-              <td>$165M – $180M</td>
-              <td>$265M – $280M</td>
+              <td>$255M – $270M</td>
+              <td>$1.01B – $1.02B</td>
             </tr>
             <tr>
               <td>Near-Term Commercial</td>
               <td>$500/kg</td>
-              <td>$550M – $600M</td>
-              <td>$650M – $700M</td>
+              <td>$850M – $900M</td>
+              <td>$1.60B – $1.65B</td>
             </tr>
             <tr>
               <td>Expendable Benchmark</td>
               <td>$1,000/kg</td>
-              <td>$1.10B – $1.20B</td>
-              <td>$1.20B – $1.30B</td>
+              <td>$1.70B – $1.80B</td>
+              <td>$2.45B – $2.55B</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <p class="footnote"><em>*Replaces Starcloud's $3.2M bus estimate with a realistic floor for space-grade power distribution, optical links, and radiation shielding.</em></p>
-      <p class="footnote"><strong>Note on Mature Starship Target ($150/kg):</strong> Midpoint of SpaceX's long-term $100–$200/kg design target ($10M internal marginal cost to $20M commercial customer price for a 100-tonne payload), per the <a href="https://sseh.uchicago.edu/doc/Starship_Report.pdf" target="_blank" rel="noopener noreferrer">University of Chicago / Payload Research Starship Report</a> and <a href="https://www.orbitalintel.org/launch/starship-launch-cost/" target="_blank" rel="noopener noreferrer">OrbitalIntel's 2026 Launch Cost Tracker</a>.</p>
+      <p class="footnote"><em>*Aggressive commercial mass-production floor ($470M solar @ $10/W, $100M composite radiators, $180M bus/PMAD/OISLs/shielding). Traditional aerospace pricing would be several billion dollars higher.</em></p>
+      <p class="footnote"><strong>Note on Mature Starship Target ($150/kg):</strong> Midpoint of SpaceX’s long-term $100–$200/kg design target ($10M internal marginal cost to $20M commercial customer price for a 100-tonne payload), per the <a href="https://sseh.uchicago.edu/doc/Starship_Report.pdf" target="_blank" rel="noopener noreferrer">University of Chicago / Payload Research Starship Report</a> and <a href="https://www.orbitalintel.org/launch/starship-launch-cost/" target="_blank" rel="noopener noreferrer">OrbitalIntel’s 2026 Launch Cost Tracker</a>.</p>
 
-      <h2>3. The 5-Year Silicon Trap</h2>
-      <p>The GPUs themselves cost roughly the same (~$1.1B for 40 MW) on Earth or in orbit. Economic feasibility comes down to infrastructure + energy.</p>
-      <p>On Earth, a 40 MW AI-ready data center shell costs ~$480M ($12M/MW), and power at $0.081/kWh (PUE 1.20) runs ~$28M/year. Crucially, the building lasts 30 years while the GPUs last 3 to 5 years. Over a single 5-year GPU lifecycle, a terrestrial data center (TDC) costs roughly $220M in amortized facility depreciation ($80M) plus electricity ($140M)—roughly in line with Starcloud’s $167M baseline.</p>
-      <p>In orbit, you cannot walk down an aisle and swap out obsolete racks. Every 5 years, you either write off the entire 1,000-tonne spacecraft or launch another 408 tonnes of replacement servers plus robotic servicing hardware. That forces an orbital data center to beat $167M–$220M every 5 years, not every 10 or 30.</p>
+      <h2>3. The 5-Year Silicon Trap—and the Radiation Tax</h2>
+      <p>Assuming the GPUs themselves cost roughly the same (~$1.1B for 40 MW) on Earth or in orbit, economic feasibility comes down to infrastructure plus energy over a single GPU generation.</p>
+      <p>On Earth, a 40 MW AI-ready data center shell costs ~$480M ($12M/MW). Crucially, the building lasts 30 years while the GPUs last 3 to 5 years—yielding <strong>$80M</strong> in straight-line facility depreciation per 5-year cycle. At PUE 1.20, a 40 MW IT load draws <strong>48 MW</strong> from the wall; at $0.081/kWh, electricity runs <strong>~$34M/year</strong> (<strong>$170M</strong> over 5 years), bringing the 5-year grid-tied baseline to <strong>$250M</strong> (excluding financing/WACC, which applies to upfront CapEx on both Earth and orbit).</p>
+      <p>And if the grid is backed up, hyperscalers don’t sit idle: <strong>behind-the-meter (BTM) natural gas</strong> (aeroderivative turbines or reciprocating engines) delivers all-in power at roughly ~$0.11/kWh LCOE (covering fuel, turbine CapEx, and O&amp;M), or <strong>$231M</strong> over 5 years—bringing a grid-independent terrestrial cluster to <strong>~$311M</strong>.</p>
+      <p>In orbit, you cannot walk down an aisle and swap out obsolete racks. Every 5 years, you either write off the entire 1,700-tonne spacecraft or launch another 453 tonnes of replacement servers plus robotic servicing hardware. That forces an orbital facility to beat <strong>$250M–$311M</strong> every 5 years, not every 10 or 30.</p>
 
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>5-Year Cost Component (40 MW, Excl. GPUs)</th>
-              <th>Terrestrial (2026 Hyperscale)</th>
+              <th>5-Year Cost Component (40 MW IT, Excl. GPUs)</th>
+              <th>Terrestrial Grid-Tied (PUE 1.20)</th>
+              <th>Terrestrial BTM Gas (PUE 1.20)</th>
               <th>Orbital @ $150/kg (Mature Starship)</th>
               <th>Orbital @ $500/kg (Near-Term)</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td>Facility / Spacecraft Bus (5-Yr Amortized)</td>
-              <td>$80M ($480M shell / 30-yr life)</td>
-              <td>$100M (power bus, OISLs, shielding)</td>
-              <td>$100M (power bus, OISLs, shielding)</td>
+              <td>Facility / Spacecraft Hardware</td>
+              <td>$80M ($480M / 30 yr)</td>
+              <td>$80M ($480M / 30 yr)</td>
+              <td>$750M (solar, rads, bus)</td>
+              <td>$750M (solar, rads, bus)</td>
             </tr>
             <tr>
-              <td>Launch Cost (11–12 Flights, 1,001–1,080 t)</td>
+              <td>Launch Cost (17–18 Flights)</td>
               <td>$0</td>
-              <td>$165M – $180M</td>
-              <td>$550M – $600M</td>
+              <td>$0</td>
+              <td>$255M – $270M</td>
+              <td>$850M – $900M</td>
             </tr>
             <tr>
-              <td>5-Year Electricity OpEx</td>
-              <td>$140M ($0.081/kWh, PUE 1.20)</td>
-              <td>$0 (solar)</td>
-              <td>$0 (solar)</td>
+              <td>5-Year Energy / Orbital OpEx*</td>
+              <td>$170M (48 MW @ $0.081/kWh)</td>
+              <td>$231M (48 MW @ $0.11/kWh all-in)</td>
+              <td>$50M (ops, relays, ins.)</td>
+              <td>$50M (ops, relays, ins.)</td>
             </tr>
             <tr class="total-row">
-              <td>Total 5-Year Infrastructure + Energy</td>
-              <td>$220M</td>
-              <td>$265M – $280M</td>
-              <td>$650M – $700M</td>
+              <td>Total 5-Year Infra + Energy</td>
+              <td>$250M</td>
+              <td>$311M</td>
+              <td>$1.06B – $1.07B</td>
+              <td>$1.65B – $1.70B</td>
             </tr>
             <tr>
               <td>Year 5 GPU Refresh Overhead</td>
-              <td>Minimal (in-place rack swap)</td>
-              <td>+$75M (5 server launches) to full write-off</td>
-              <td>+$250M (5 server launches) to full write-off</td>
+              <td>Minimal (in-place swap)</td>
+              <td>Minimal (in-place swap)</td>
+              <td>+$75M (5 flights) to write-off</td>
+              <td>+$250M (5 flights) to write-off</td>
             </tr>
           </tbody>
         </table>
       </div>
+      <p class="footnote"><em>*Excludes cost of capital (WACC) across all columns; orbital OpEx includes conservative allowance for mission operations, optical ground-station relays, and insurance.</em></p>
 
-      <h2>4. Two Ways Space Beats Terrestrial</h2>
-      <p>From first principles, there are only two ways an orbital data center makes economic sense:</p>
+      <p><strong>The hidden radiation tax:</strong> Even this table is generous to space because it assumes $1.1B of leading-edge 4nm GPUs and HBM3e stacks behave identically in orbit. A high-inclination sun-synchronous orbit passes through both polar cusps and the South Atlantic Anomaly every 95 minutes, exposing commercial silicon to Single Event Upsets (SEUs), Latchups (SELs), and Total Ionizing Dose (TID) degradation. Heavily shielding 453 tonnes of racks adds hundreds of tonnes of mass; flying with light shielding risks unserviceable node dropouts that severely degrade synchronous frontier training runs.</p>
 
-      <h3>Path 1: Direct Cost Parity</h3>
-      <p>To beat a $220M 5-year terrestrial baseline purely on cost, orbital operators must hit three simultaneous targets:</p>
+      <h2>4. Two Narrow Paths for Space to Beat Earth</h2>
+      <p>Once the thermal, mass, and hardware floors are accounted for, even $150/kg Starship flights leave orbital compute <strong>3&times; to 4&times; more expensive</strong> than terrestrial infrastructure. From first principles, there are only two ways an orbital data center can make economic sense:</p>
+
+      <h3>Path 1: Direct Cost Parity Requires a Manufacturing Revolution, Not Just Starship</h3>
+      <p>At $150/kg, launch is no longer even the majority of the cost—<strong>spacecraft manufacturing is</strong>. Reaching ~$250M–$310M 5-year parity requires four simultaneous breakthroughs:</p>
       <ol>
-        <li><strong>Strip terrestrial mass:</strong> Terrestrial racks carry steel cabinets and redundant AC/DC power supplies built for gravity. Purpose-built space-frame compute blades running off a shared solar DC bus must cut compute mass by ~45% (408 t &rarr; ~225 t).</li>
-        <li><strong>Higher specific power solar:</strong> Pushing arrays from ~100 W/kg to 150–200 W/kg trims solar mass from 397 t down to ~200–250 t.</li>
-        <li><strong>Sub-$150/kg launch pricing:</strong> Cutting total dry mass to ~650–700 tonnes (7 launches) at $150/kg brings launch costs down to ~$105M, leaving ~$115M for the spacecraft bus and radiation-tolerant COTS packaging to break even with terrestrial infrastructure.</li>
+        <li><strong>Strip terrestrial server mass (~50% cut):</strong> Purpose-built zero-gravity compute blades running off a shared high-voltage DC bus must drop compute mass from 453 t down to <strong>~225 t</strong>.</li>
+        <li><strong>Ultralight, terrestrial-priced solar:</strong> Pushing space solar to <strong>200 W/kg</strong> and <strong>~$2/W</strong> cuts solar arrays to <strong>~235 t</strong> and <strong>~$95M</strong>.</li>
+        <li><strong>Hotter, lighter radiators:</strong> Pushing chip-to-radiator loops to a <strong>~60 &deg;C</strong> mean radiating surface (~940 W/m<sup>2</sup> BOL net) at <strong>5 kg/m<sup>2</sup></strong> trims EOL radiators to <strong>~260–275 t</strong> and <strong>~$40M</strong>.</li>
+        <li><strong>$50–$100/kg launch pricing:</strong> Cutting total deployed mass (with a 15% bus margin) to <strong>~830–850 tonnes</strong> (9 launches) brings launch costs to <strong>$45M–$90M</strong> and hardware CapEx to <strong>~$200M</strong>—finally putting 5-year total cost (<strong>~$275M–$320M</strong>) within striking distance of Earth.</li>
       </ol>
 
-      <h3>Path 2: Time-to-Power Arbitrage (The Near-Term Wedge)</h3>
-      <p>Space doesn't actually need to be cheaper than Earth if it is faster.</p>
-      <p>In major U.S. hubs, utility interconnection queues stretch 3 to 7 years. Meanwhile, a 40 MW AI cluster generates $1.0B to $1.7B per year in compute revenue ($25M–$44M/MW/yr). A 3-year grid delay isn't a minor inconvenience—it's $3B+ in foregone revenue.</p>
-      <p>Because LEO adds only 5–7 ms of round-trip propagation latency, roughly 75% of AI workloads (frontier model training and batch inference) can run in orbit without penalty. Even at $500/kg commercial Starship pricing—where a 40 MW orbital cluster costs ~$650M to deploy, nearly 3x the 5-year terrestrial equivalent—paying a $430M CapEx premium is completely rational if it unlocks compute 2 to 3 years ahead of a grid-locked terrestrial buildout.</p>
-      <p>Optimizing the thermal physics rescues orbital data centers from impossibility, cutting radiator launches by more than 75%. What remains is a clean economic divide: until Starship drops below $150/kg and servers are redesigned from scratch for zero gravity, space will lose to Earth on raw unit cost. Until then, orbital compute isn't a cheaper data center—it's an expensive, high-speed bypass around a paralyzed electrical grid.</p>
+      <h3>Path 2: Time-to-Power Arbitrage—and Why It’s Harder Than It Looks</h3>
+      <p>Space doesn’t need to be cheaper than Earth if it is meaningfully faster. In major U.S. hubs, utility interconnection queues stretch 3 to 7 years, while a 40 MW AI cluster can generate $1.0B to $1.7B per year in compute revenue ($25M–$44M/MW/yr). A 3-year grid delay represents $3B+ in foregone revenue—large enough, on paper, to justify a $1.3B+ orbital CapEx premium.</p>
+      <p>In practice, however, this wedge faces two brutal reality checks:</p>
+      <ol>
+        <li><strong>Behind-the-meter natural gas is the real benchmark, not the utility queue.</strong> Hyperscalers facing 5-year grid delays are deploying on-site reciprocating engines and aeroderivative gas turbines in <strong>18 to 30 months</strong> for <strong>~$311M</strong> over 5 years—roughly a $60M premium over grid power, not $1.3B+.</li>
+        <li><strong>First-of-a-kind orbital megastructures have their own multi-year lead times.</strong> Engineering, space-qualifying, launching (17–18 flights), and robotically assembling a 1,700-tonne facility in LEO—while waiting for commercial Starship cadence and solving high-bandwidth optical downlink bottlenecks (5–7 ms RTT holds only near zenith over a clear ground station, and low latency does not solve weather outages or multi-terabyte checkpoint transfers)—is a <strong>5- to 10-year program</strong>, not a rapid grid bypass.</li>
+      </ol>
+      <p>Time-to-power arbitrage therefore only opens <em>after</em> orbital platforms are standardized, modular, and launchable on demand—or in edge cases where emissions mandates, fuel-pipeline constraints, or sovereign off-planet compute requirements rule out terrestrial gas altogether.</p>
+
+      <p>Modern warm-water liquid cooling rescues orbital data centers from the classic ISS thermal rebuttal, cutting radiator mass roughly in half. What remains is a much tougher engineering reality: cheap rockets alone won’t make space competitive with Earth. Until space solar drops toward terrestrial pricing, servers are redesigned from scratch for zero gravity and radiation tolerance, and Starship pushes below $100/kg at high cadence, orbital compute will lose not only to the electrical grid—but also to a row of natural gas turbines sitting in a parking lot on Earth.</p>
 
       <h2>References</h2>
       <ul>
         <li><strong>Starcloud, Inc.</strong> <a href="https://starcloudinc.github.io/wp.pdf" target="_blank" rel="noopener noreferrer"><em>Why We Should Train AI in Space (White Paper)</em></a> — Baseline 40 MW orbital data center architecture, 20 &deg;C radiator assumption, and $8.2M single-launch / $167M terrestrial comparison claims.</li>
-        <li><strong>Nanjangud, Angadh (2025).</strong> <a href="https://angadh.com/space-data-centers-1" target="_blank" rel="noopener noreferrer"><em>No way Starcloud's putting a data centre in space in a Starship or $8.2 million</em></a> — First-principles ISS-benchmarked critique of Starcloud's thermal, solar (iROSA), and server rack launch mass requirements.</li>
+        <li><strong>Nanjangud, Angadh (2025).</strong> <a href="https://angadh.com/space-data-centers-1" target="_blank" rel="noopener noreferrer"><em>No way Starcloud's putting a data centre in space in a Starship or $8.2 million</em></a> — First-principles ISS-benchmarked critique of Starcloud’s thermal, solar (iROSA), and server rack launch mass requirements.</li>
         <li><strong>NASA.</strong> <a href="https://www.nasa.gov/wp-content/uploads/2021/02/473486main_iss_atcs_overview.pdf" target="_blank" rel="noopener noreferrer"><em>International Space Station Active Thermal Control System (ATCS) Overview</em></a> — Heritage ISS pumped-ammonia radiator architecture, mass density benchmarks, and Thermal Radiator Rotary Joint (TRRJ) sun-tracking design.</li>
+        <li><strong>NASA.</strong> <a href="https://www.nasa.gov/sites/default/files/atoms/files/2015_nasa_technology_roadmaps_ta._14_thermal_management_final.pdf" target="_blank" rel="noopener noreferrer"><em>Technology Roadmaps: TA 14 Thermal Management Systems</em></a> (<a href="https://ntrs.nasa.gov/api/citations/20160003582/downloads/20160003582.pdf" target="_blank" rel="noopener noreferrer">NTRS Overview</a>) — Low-temperature spacecraft radiator benchmarks (6–10 kg/m<sup>2</sup> pumped-loop vs. lightweight composite deployable radiator targets).</li>
         <li><strong>Supermicro / NVIDIA.</strong> <a href="https://www.supermicro.com/manuals/brochure/Brochure-AI-SuperCluster-NVIDIA-GB200-NVL72.pdf" target="_blank" rel="noopener noreferrer"><em>AI SuperCluster with NVIDIA GB200 NVL72 Brochure</em></a> — Rack-scale power density (~120 kW/rack), mass (~1,360 kg), and direct-to-chip warm-water liquid-cooling specifications.</li>
-        <li><strong>AIAA (2024).</strong> <a href="https://arc.aiaa.org/doi/full/10.2514/6.2024-4937" target="_blank" rel="noopener noreferrer"><em>Space Heat-Pipe Radiator Areal Density Benchmarks</em></a> — State-of-the-art 5.24–10.95 kg/m<sup>2</sup> areal mass density range for space heat-pipe radiators.</li>
-        <li><strong>NASA Technical Reports Server (2008).</strong> <a href="https://ntrs.nasa.gov/api/citations/20080045532/downloads/20080045532.pdf" target="_blank" rel="noopener noreferrer"><em>Carbon-Carbon Heat-Pipe Radiator Studies</em></a> — Lightweight carbon-composite heat-pipe radiator designs targeting ~5 kg/m<sup>2</sup> at the system level.</li>
-        <li><strong>University of Chicago / Payload Research.</strong> <a href="https://sseh.uchicago.edu/doc/Starship_Report.pdf" target="_blank" rel="noopener noreferrer"><em>Starship Report</em></a> — Analysis of SpaceX's long-term Starship marginal and commercial launch cost targets ($100–$200/kg).</li>
+        <li><strong>University of Chicago / Payload Research.</strong> <a href="https://sseh.uchicago.edu/doc/Starship_Report.pdf" target="_blank" rel="noopener noreferrer"><em>Starship Report</em></a> — Analysis of SpaceX’s long-term Starship marginal and commercial launch cost targets ($100–$200/kg).</li>
         <li><strong>OrbitalIntel (2026).</strong> <a href="https://www.orbitalintel.org/launch/starship-launch-cost/" target="_blank" rel="noopener noreferrer"><em>Starship Launch Cost Tracker</em></a> — 2026 commercial Starship pricing scenarios and reusability benchmarks.</li>
       </ul>
 
